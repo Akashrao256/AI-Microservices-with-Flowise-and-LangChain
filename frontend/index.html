@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Microservices Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .loading {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .tab-active {
+            border-bottom: 3px solid #667eea;
+            color: #667eea;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="gradient-bg text-white shadow-lg">
+        <div class="container mx-auto px-6 py-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <i class="fas fa-brain text-4xl"></i>
+                    <div>
+                        <h1 class="text-3xl font-bold">AI Microservices Platform</h1>
+                        <p class="text-purple-200 text-sm">Powered by LangChain & FastAPI</p>
+                    </div>
+                </div>
+                <a href="/api/docs" target="_blank" class="bg-white text-purple-600 px-6 py-2 rounded-lg font-semibold hover:bg-purple-50 transition">
+                    <i class="fas fa-book mr-2"></i>API Docs
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container mx-auto px-6 py-8">
+        <!-- Service Tabs -->
+        <div class="bg-white rounded-lg shadow-md mb-8">
+            <div class="flex border-b">
+                <button onclick="switchTab('summarization')" id="tab-summarization" class="flex-1 px-6 py-4 font-semibold tab-active">
+                    <i class="fas fa-file-alt mr-2"></i>Text Summarization
+                </button>
+                <button onclick="switchTab('qa')" id="tab-qa" class="flex-1 px-6 py-4 font-semibold text-gray-600 hover:text-purple-600">
+                    <i class="fas fa-question-circle mr-2"></i>Document Q&A
+                </button>
+                <button onclick="switchTab('learning')" id="tab-learning" class="flex-1 px-6 py-4 font-semibold text-gray-600 hover:text-purple-600">
+                    <i class="fas fa-graduation-cap mr-2"></i>Learning Path
+                </button>
+            </div>
+        </div>
+
+        <!-- Summarization Section -->
+        <div id="section-summarization" class="service-section">
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- Input -->
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h2 class="text-2xl font-bold mb-4 text-gray-800">
+                        <i class="fas fa-edit text-purple-600 mr-2"></i>Input Text
+                    </h2>
+                    <textarea id="summarize-text" class="w-full h-64 p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="Paste your text here to summarize..."></textarea>
+                    
+                    <div class="mt-4">
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Summary Type</label>
+                        <select id="summary-type" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                            <option value="concise">Concise</option>
+                            <option value="detailed">Detailed</option>
+                            <option value="bullet_points">Bullet Points</option>
+                        </select>
+                    </div>
+                    
+                    <button onclick="summarizeText()" class="w-full mt-4 bg-purple-600 text-white py-3 rounded-lg font-semibold hover:bg-purple-700 transition">
+                        <i class="fas fa-magic mr-2"></i>Summarize
+                    </button>
+                </div>
+                
+                <!-- Output -->
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h2 class="text-2xl font-bold mb-4 text-gray-800">
+                        <i class="fas fa-check-circle text-green-600 mr-2"></i>Summary
+                    </h2>
+                    <div id="summarize-output" class="h-64 p-4 bg-gray-50 rounded-lg overflow-y-auto">
+                        <p class="text-gray-400 italic">Your summary will appear here...</p>
+                    </div>
+                    
+                    <div id="summarize-stats" class="mt-4 grid grid-cols-3 gap-4 hidden">
+                        <div class="text-center p-3 bg-purple-50 rounded-lg">
+                            <p class="text-sm text-gray-600">Original</p>
+                            <p id="stat-original" class="text-xl font-bold text-purple-600">0</p>
+                        </div>
+                        <div class="text-center p-3 bg-green-50 rounded-lg">
+                            <p class="text-sm text-gray-600">Summary</p>
+                            <p id="stat-summary" class="text-xl font-bold text-green-600">0</p>
+                        </div>
+                        <div class="text-center p-3 bg-blue-50 rounded-lg">
+                            <p class="text-sm text-gray-600">Ratio</p>
+                            <p id="stat-ratio" class="text-xl font-bold text-blue-600">0%</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Document Q&A Section -->
+        <div id="section-qa" class="service-section hidden">
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- Add Document -->
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h2 class="text-2xl font-bold mb-4 text-gray-800">
+                        <i class="fas fa-upload text-purple-600 mr-2"></i>Add Document
+                    </h2>
+                    <textarea id="qa-document" class="w-full h-48 p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="Paste document text here..."></textarea>
+                    
+                    <div class="mt-4">
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Collection Name</label>
+                        <input type="text" id="qa-collection" value="default" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                    </div>
+                    
+                    <button onclick="addDocument()" class="w-full mt-4 bg-purple-600 text-white py-3 rounded-lg font-semibold hover:bg-purple-700 transition">
+                        <i class="fas fa-plus mr-2"></i>Add Document
+                    </button>
+                    
+                    <div id="qa-add-result" class="mt-4 hidden"></div>
+                </div>
+                
+                <!-- Query Documents -->
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h2 class="text-2xl font-bold mb-4 text-gray-800">
+                        <i class="fas fa-search text-purple-600 mr-2"></i>Ask Questions
+                    </h2>
+                    
+                    <div class="mb-4">
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Collection</label>
+                        <input type="text" id="qa-query-collection" value="default" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Your Question</label>
+                        <input type="text" id="qa-question" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500" placeholder="What would you like to know?">
+                    </div>
+                    
+                    <button onclick="queryDocuments()" class="w-full bg-purple-600 text-white py-3 rounded-lg font-semibold hover:bg-purple-700 transition">
+                        <i class="fas fa-paper-plane mr-2"></i>Ask Question
+                    </button>
+                    
+                    <div id="qa-answer" class="mt-6 hidden">
+                        <h3 class="font-bold text-lg mb-2 text-gray-800">Answer:</h3>
+                        <div id="qa-answer-text" class="p-4 bg-green-50 rounded-lg border-l-4 border-green-500"></div>
+                        
+                        <h3 class="font-bold text-lg mt-4 mb-2 text-gray-800">Sources:</h3>
+                        <div id="qa-sources" class="space-y-2"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Learning Path Section -->
+        <div id="section-learning" class="service-section hidden">
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- Generate Path -->
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h2 class="text-2xl font-bold mb-4 text-gray-800">
+                        <i class="fas fa-route text-purple-600 mr-2"></i>Generate Learning Path
+                    </h2>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Topic</label>
+                            <input type="text" id="learning-topic" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500" placeholder="e.g., Python Programming">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Skill Level</label>
+                            <select id="learning-level" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                                <option value="beginner">Beginner</option>
+                                <option value="intermediate">Intermediate</option>
+                                <option value="advanced">Advanced</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Duration (weeks)</label>
+                            <input type="number" id="learning-duration" value="4" min="1" max="52" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Goals (one per line)</label>
+                            <textarea id="learning-goals" class="w-full h-24 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500" placeholder="Build a web application&#10;Master data structures"></textarea>
+                        </div>
+                    </div>
+                    
+                    <button onclick="generateLearningPath()" class="w-full mt-4 bg-purple-600 text-white py-3 rounded-lg font-semibold hover:bg-purple-700 transition">
+                        <i class="fas fa-rocket mr-2"></i>Generate Path
+                    </button>
+                </div>
+                
+                <!-- Learning Path Output -->
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h2 class="text-2xl font-bold mb-4 text-gray-800">
+                        <i class="fas fa-map text-purple-600 mr-2"></i>Your Learning Path
+                    </h2>
+                    <div id="learning-output" class="overflow-y-auto max-h-[600px]">
+                        <p class="text-gray-400 italic">Your personalized learning path will appear here...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-8 flex flex-col items-center">
+            <div class="loading"></div>
+            <p class="mt-4 text-gray-700 font-semibold">Processing...</p>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

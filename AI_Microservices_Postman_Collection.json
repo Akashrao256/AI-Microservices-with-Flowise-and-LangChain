@@ -1,0 +1,302 @@
+{
+  "info": {
+    "name": "AI Microservices API",
+    "description": "Collection for AI Microservices with LangChain - Text Summarization, Document Q&A, and Learning Path Generation",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/",
+          "host": ["{{base_url}}"],
+          "path": [""]
+        },
+        "description": "Check API health and service status"
+      }
+    },
+    {
+      "name": "Summarization",
+      "item": [
+        {
+          "name": "Summarize Text",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Artificial intelligence (AI) is intelligence demonstrated by machines, in contrast to the natural intelligence displayed by humans and animals. Leading AI textbooks define the field as the study of intelligent agents: any device that perceives its environment and takes actions that maximize its chance of successfully achieving its goals. Colloquially, the term artificial intelligence is often used to describe machines that mimic cognitive functions that humans associate with the human mind, such as learning and problem solving.\",\n  \"summary_type\": \"concise\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/summarize",
+              "host": ["{{base_url}}"],
+              "path": ["api", "summarize"]
+            },
+            "description": "Summarize text with different summary types (concise, detailed, bullet_points)"
+          }
+        },
+        {
+          "name": "Focused Summarization",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Machine learning is a subset of artificial intelligence that focuses on the development of algorithms and statistical models that enable computers to improve their performance on a specific task through experience. Deep learning, a subset of machine learning, uses neural networks with multiple layers to progressively extract higher-level features from raw input.\",\n  \"focus_area\": \"deep learning\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/summarize/focused",
+              "host": ["{{base_url}}"],
+              "path": ["api", "summarize", "focused"]
+            },
+            "description": "Summarize text with a specific focus area"
+          }
+        },
+        {
+          "name": "Summarize File",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                },
+                {
+                  "key": "summary_type",
+                  "value": "concise",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/summarize/file",
+              "host": ["{{base_url}}"],
+              "path": ["api", "summarize", "file"]
+            },
+            "description": "Upload and summarize a text file"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Document Q&A",
+      "item": [
+        {
+          "name": "Add Document",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Python is a high-level, interpreted programming language. It was created by Guido van Rossum and first released in 1991. Python's design philosophy emphasizes code readability with its notable use of significant whitespace. Python is dynamically typed and garbage-collected. It supports multiple programming paradigms, including structured, object-oriented, and functional programming.\",\n  \"collection_name\": \"python_docs\",\n  \"metadata\": {\n    \"source\": \"Python Introduction\",\n    \"category\": \"programming\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/documents/add",
+              "host": ["{{base_url}}"],
+              "path": ["api", "documents", "add"]
+            },
+            "description": "Add a document to the vector store"
+          }
+        },
+        {
+          "name": "Upload Document File",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                },
+                {
+                  "key": "collection_name",
+                  "value": "default",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/documents/upload",
+              "host": ["{{base_url}}"],
+              "path": ["api", "documents", "upload"]
+            },
+            "description": "Upload a document file (txt, pdf, docx)"
+          }
+        },
+        {
+          "name": "Query Documents",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"Who created Python?\",\n  \"collection_name\": \"python_docs\",\n  \"k\": 3\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/documents/query",
+              "host": ["{{base_url}}"],
+              "path": ["api", "documents", "query"]
+            },
+            "description": "Ask questions about documents in a collection"
+          }
+        },
+        {
+          "name": "List Collections",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/documents/collections",
+              "host": ["{{base_url}}"],
+              "path": ["api", "documents", "collections"]
+            },
+            "description": "List all available document collections"
+          }
+        },
+        {
+          "name": "Delete Collection",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/documents/collections/python_docs",
+              "host": ["{{base_url}}"],
+              "path": ["api", "documents", "collections", "python_docs"]
+            },
+            "description": "Delete a document collection"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Learning Path",
+      "item": [
+        {
+          "name": "Generate Learning Path",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"topic\": \"Python Programming\",\n  \"skill_level\": \"beginner\",\n  \"duration_weeks\": 8,\n  \"goals\": [\n    \"Build web applications with Flask\",\n    \"Understand data structures and algorithms\",\n    \"Create a portfolio project\"\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/learning-path/generate",
+              "host": ["{{base_url}}"],
+              "path": ["api", "learning-path", "generate"]
+            },
+            "description": "Generate a personalized learning path"
+          }
+        },
+        {
+          "name": "Suggest Resources",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"topic\": \"Machine Learning\",\n  \"resource_types\": [\"books\", \"courses\", \"videos\", \"practice\"]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/learning-path/resources",
+              "host": ["{{base_url}}"],
+              "path": ["api", "learning-path", "resources"]
+            },
+            "description": "Get learning resource recommendations"
+          }
+        },
+        {
+          "name": "Assess Progress",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"topic\": \"Python Programming\",\n  \"completed_items\": [\n    \"Python basics and syntax\",\n    \"Data types and variables\",\n    \"Control flow statements\",\n    \"Functions and modules\"\n  ],\n  \"current_week\": 3,\n  \"total_weeks\": 8\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/learning-path/assess",
+              "host": ["{{base_url}}"],
+              "path": ["api", "learning-path", "assess"]
+            },
+            "description": "Assess learning progress and get recommendations"
+          }
+        },
+        {
+          "name": "Generate Quiz",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"topic\": \"Python Data Structures\",\n  \"difficulty\": \"medium\",\n  \"num_questions\": 5\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/learning-path/quiz",
+              "host": ["{{base_url}}"],
+              "path": ["api", "learning-path", "quiz"]
+            },
+            "description": "Generate a quiz for a topic"
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000",
+      "type": "string"
+    }
+  ]
+}

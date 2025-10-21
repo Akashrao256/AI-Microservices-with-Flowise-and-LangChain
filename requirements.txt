@@ -1,0 +1,27 @@
+# Core Dependencies
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+python-multipart==0.0.6
+pydantic
+pydantic-settings
+
+# LangChain
+langchain==0.1.20
+langchain-community==0.0.38
+
+# Document Processing
+pypdf==4.0.1
+python-docx==1.1.0
+unstructured
+
+# Vector Store & Embeddings
+sentence-transformers==2.3.1
+docarray>=0.32.0
+
+# Utilities
+python-dotenv==1.0.0
+requests==2.31.0
+aiofiles==23.2.1
+
+# CORS
+python-jose[cryptography]==3.3.0
